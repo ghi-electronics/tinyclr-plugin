@@ -15,7 +15,7 @@ Claude loads the skill automatically when a project uses `GHIElectronics.TinyCLR
 - **Networking and security:** Wi-Fi (ATWINC15x0), Ethernet, PPP, HTTP, MQTT, Azure, AWS, TLS client and server, cryptography, secure storage, IP protection.
 - **Storage, display and system services:** FAT and TinyFileSystem, SQLite, displays, the UI library, fonts, image decoding, touch, camera, audio, VNC, watchdog, RTC, power, in-field update.
 - **Hardware and tools:** chip and module specs, special pins, board recovery, TinyCLR Config, v2 → v3 migration, and a FEZ Portal pin and display reference.
-- **Safety rules:** Claude must ask before any irreversible operation, such as disabling the debug interface, writing OTP memory, or enabling the watchdog.
+- **Safety rules:** Claude must ask before any irreversible operation, such as disabling the debug interface or writing OTP memory, and before flashing or erasing a board.
 
 ## Install
 
@@ -46,7 +46,7 @@ It contains only Markdown instructions: [`skills/tinyclr/SKILL.md`](skills/tinyc
 The plugin runs nothing itself, but its instructions can lead Claude to do two things, under your normal Claude Code permissions:
 
 - **Read GHI's public documentation** at https://www.ghielectronics.com/docs/tinyclr/ for anything the skill doesn't cover.
-- **Run the TinyCLR tools you already have installed**, such as MSBuild, TinyCLR Config and the Font Converter, to build, deploy to or recover a board. The skill tells Claude to ask you before any irreversible operation.
+- **Run the TinyCLR tools you already have installed**, such as MSBuild, TinyCLR Config and the Font Converter, to build, deploy to or recover a board. The skill tells Claude to ask you before any irreversible operation, and before flashing or erasing a board.
 
 ## Privacy
 
@@ -60,6 +60,11 @@ The content comes from two places:
 2. **Hands-on findings** from building apps on a FEZ Portal running firmware 3.0.3.1000. These are marked *observed* in the skill, and many were confirmed by inspecting the library IL.
 
 Details can change between TinyCLR releases. When something here disagrees with the current release notes, trust the release notes, and please open an issue.
+
+## Troubleshooting
+
+- **Claude doesn't use the skill:** run `/plugin` to check that the plugin is installed and enabled, then run `/tinyclr:tinyclr` to load the skill directly.
+- **An answer looks wrong for your version:** tell Claude which firmware and package versions you use, and compare with the [release notes](https://www.ghielectronics.com/docs/tinyclr/release-notes).
 
 ## Support
 

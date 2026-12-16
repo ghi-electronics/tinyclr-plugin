@@ -48,6 +48,10 @@ The plugin runs nothing itself, but its instructions can lead Claude to do two t
 - **Read GHI's public documentation** at https://www.ghielectronics.com/docs/tinyclr/ for anything the skill doesn't cover.
 - **Run the TinyCLR tools you already have installed**, such as MSBuild, TinyCLR Config and the Font Converter, to build, deploy to or recover a board. The skill tells Claude to ask you before any irreversible operation.
 
+## Privacy
+
+This plugin contains only Markdown instructions. It does not collect, store or transmit personal data. If Claude reads a page of GHI's public documentation, that is an ordinary web request to ghielectronics.com, covered by the [GHI Electronics privacy policy](https://www.ghielectronics.com/policies/#privacy).
+
 ## Sources and accuracy
 
 The content comes from two places:

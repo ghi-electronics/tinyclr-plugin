@@ -1,7 +1,7 @@
 {
   "name": "tinyclr",
   "displayName": "TinyCLR OS",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Build, deploy and debug C# apps for GHI Electronics TinyCLR OS 3.x on SITCore boards (SC13xxx, SC20100, SC20260, FEZ boards): version matching, project setup, runtime limits, peripherals, networking/TLS, graphics, touch, memory and board recovery.",
   "author": {
     "name": "GHI Electronics, LLC",
@@ -12,6 +12,7 @@
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://www.ghielectronics.com/docs/tinyclr/",
   "supportUrl": "https://forums.ghielectronics.com",
+  "privacyPolicyUrl": "https://www.ghielectronics.com/policies/#privacy",
   "license": "MIT",
   "keywords": [
     "tinyclr",

@@ -9,7 +9,7 @@
   },
   "homepage": "https://www.ghielectronics.com/docs/tinyclr/",
   "repository": "https://github.com/ghi-electronics/tinyclr-plugin",
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://www.ghielectronics.com/docs/tinyclr/",
   "supportUrl": "https://forums.ghielectronics.com",
   "license": "MIT",

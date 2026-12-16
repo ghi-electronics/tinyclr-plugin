@@ -1,0 +1,14 @@
+{
+  "name": "tinyclr-tools",
+  "description": "Claude Code plugins for GHI Electronics TinyCLR OS development.",
+  "owner": {
+    "name": "GHI Electronics, LLC"
+  },
+  "plugins": [
+    {
+      "name": "tinyclr",
+      "source": "./",
+      "description": "Build, deploy and debug C# apps for GHI Electronics TinyCLR OS 3.x on SITCore boards."
+    }
+  ]
+}

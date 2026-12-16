@@ -1,0 +1,10 @@
+# OS and editor files (the plugin directory rejects the OS ones)
+.DS_Store
+Thumbs.db
+desktop.ini
+__MACOSX/
+.vs/
+.vscode/
+
+# Local Claude Code settings
+.claude/settings.local.json

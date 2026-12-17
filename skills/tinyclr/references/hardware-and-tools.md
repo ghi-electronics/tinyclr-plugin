@@ -54,7 +54,7 @@ LDR, APP, MOD and WKUP work as normal GPIO once the board has started.
 
 ## Migrating from v2 (`migration`)
 
-- v3 is mostly API-compatible, and NuGet package names are unchanged.
+- v3 is mostly API-compatible, and package names are unchanged.
 - **Recommended approach:** create a new TinyCLR Application, copy only the `.cs` files across (not the `.csproj` or `.sln`), and add the same packages back at the v3 version.
 - The .NET IoT APIs (`System.Device.Gpio/Pwm/Spi/I2c`, `System.IO.Ports.SerialPort`) are new alongside the GHI ones. The original `Devices.*` APIs still work.
 - New language features: generics, async/await, top-level statements, LINQ.

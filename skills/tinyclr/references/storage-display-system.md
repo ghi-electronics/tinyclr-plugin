@@ -1,6 +1,6 @@
 # TinyCLR 3.x storage, display, multimedia and system services reference
 
-This is summarised from the official docs (https://www.ghielectronics.com/docs/tinyclr/feature/<name>), read in December 2026 for v3.0.4.1000. Items marked *observed* come from hands-on use on 3.0.3.1000.
+This is summarised from the official docs (https://www.ghielectronics.com/docs/tinyclr/, one page per feature), read in December 2026 for v3.0.4.1000. Items marked *observed* come from hands-on use on 3.0.3.1000.
 
 ## File systems (`feature/file-system`, `feature/sd-cards`)
 
@@ -45,7 +45,7 @@ FileSystem.Unmount(sd.Hdc);
   - Draw into `Graphics.FromImage(new Bitmap(w, h))`.
   - Route `Graphics.OnFlushEvent += (g, data, x, y, w, h, …) => driver.DrawBuffer(data);`.
   - For example, an ST7735 on SC20100 uses `Spi4`, `SetDataAccessControl(...)` and `SetDrawWindow(...)`.
-- HD44780 character LCDs: a sample class in the TinyCLR-Samples repo (not a NuGet package).
+- HD44780 character LCDs: a sample class in the TinyCLR-Samples repo (not a package).
 - The graphics engine has **no built-in font**. `BasicGraphics` (`GHIElectronics.TinyCLR.Drivers.BasicGraphics`) has one and also runs on SC13.
 
 ## Fonts and images (`feature/font-support`, `feature/image-decoders`)
@@ -105,7 +105,7 @@ Application.Current.Dispatcher.Invoke(TimeSpan.FromMilliseconds(1), _ => { label
   - `Reset()`, `Reset(false)` (into the bootloader), `GetResetSource()`, `GetSystemClock()`/`SetSystemClock(SystemClock.Low|High, …)` (needs a reset).
 - **Memory** (`feature/memory`, `feature/unmanaged-heap`, `feature/external-memory`):
   - `new UnmanagedBuffer(n)` gives `.Bytes` in external SDRAM. **You must `Dispose()` it.** Graphics bitmaps go there automatically and are exempt.
-  - `Memory.ExtendHeap(); Power.Reset();` moves the managed heap into SDRAM. It persists and reduces security.
+  - `Memory.ExtendHeap()` followed by `Power.Reset()` moves the managed heap into SDRAM. It persists and reduces security.
   - `Debug.EnableGCMessages(true)` and `GC.GetTotalMemory(true)` help when diagnosing memory problems.
 - **Marshal** (`feature/marshal`): `Marshal.ReadInt32/WriteInt32((IntPtr)reg)` works on peripheral register ranges only. `Interrupt.Disable()`/`Enable()` should cover microseconds, not milliseconds.
 - **AppDomain / dynamic loading** (`feature/application-domain`): `Assembly.Load(peBytes)` (a `.pe` from a TinyCLR class library), then `AppDomain.CurrentDomain.CreateInstanceAndUnwrap(asm, type)` and reflection `Invoke`.

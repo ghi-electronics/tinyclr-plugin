@@ -8,7 +8,7 @@ Claude loads the skill automatically when a project uses `GHIElectronics.TinyCLR
 
 ## What it covers
 
-- **Versions and projects:** firmware, extension and NuGet packages must match exactly. It covers the deploy errors a mismatch causes, `.props` imports, and packages that need hand-written copy targets.
+- **Versions and projects:** firmware, extension and packages must match exactly. It covers the deploy errors a mismatch causes, `.props` imports, and packages that need hand-written copy targets.
 - **Runtime limits:** what v3 supports (generics, LINQ-to-Objects, async/await) and what it doesn't (multidimensional arrays, `await Task<T>`, some format specifiers, a 64 KB IL limit per assembly). It also lists gaps found on real devices.
 - **Performance and memory:** the IL interpreter, background threads that slow the UI, finalizable `System.Drawing` objects, TLS memory needs, and the extended heap.
 - **Peripherals:** GPIO, PWM, ADC/DAC, signal capture and generation, SPI, I2C, UART, USB host and client, CAN/CAN-FD, Modbus, 1-Wire.

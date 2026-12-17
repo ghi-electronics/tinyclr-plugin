@@ -1,6 +1,6 @@
 ---
 name: tinyclr
-description: Guidance for building, deploying and debugging C# apps for GHI Electronics TinyCLR OS 3.x on SITCore boards (SC13xxx, SC20100, SC20260, FEZ Portal, FEZ Duino, FEZ Bit, etc.). Use when a project references GHIElectronics.TinyCLR.* NuGet packages, has the TinyCLR project-type GUID {A1948822-69DD-4150-919B-F3F42EFB71CC}, uses .tcfnt fonts or .tcui screens, or the user asks about TinyCLR, SITCore, TinyCLR Config or a FEZ board, including TinyCLR deploy errors such as "reference mscorlib cannot be used with this version of the firmware". Not for desktop .NET, .NET nanoFramework or other microcontroller platforms.
+description: Guidance for building, deploying and debugging C# apps for GHI Electronics TinyCLR OS 3.x on SITCore boards (SC13xxx, SC20100, SC20260, FEZ Portal, FEZ Duino, FEZ Bit, etc.). Use when a project references GHIElectronics.TinyCLR.* packages, has the TinyCLR project-type GUID A1948822-69DD-4150-919B-F3F42EFB71CC, uses .tcfnt fonts or .tcui screens, or the user asks about TinyCLR, SITCore, TinyCLR Config or a FEZ board, including TinyCLR deploy errors such as "reference mscorlib cannot be used with this version of the firmware". Not for desktop .NET, .NET nanoFramework or other microcontroller platforms.
 ---
 
 # TinyCLR OS 3.x
@@ -13,7 +13,7 @@ TinyCLR OS is a managed .NET runtime for GHI's SITCore microcontrollers. It **in
 |---|---|
 | What the runtime can't do | `limitations` |
 | Versions, known issues | `release-notes`, `downloads` |
-| Feature index (GPIO … SQLite … TLS) | `features`, then `feature/<name>` (e.g. `feature/spi`, `feature/wifi`, `feature/font-support`) |
+| Feature index (GPIO … SQLite … TLS) | `features`, then one page per feature, such as `feature/spi`, `feature/wifi` or `feature/font-support` |
 | Board pinouts | `sbc` (FEZ boards), `som`, `soc`, `dev`, `special-pins` |
 | Extra device drivers (displays, LEDs, sensors) | `drivers` |
 | API reference | `tinyclr/api` |
@@ -45,9 +45,9 @@ Never run these without the user's explicit OK, and tell them how to recover fir
 
 ## 1. Versions must match exactly
 
-The firmware on the board, the VS/VS Code extension and **every** `GHIElectronics.TinyCLR.*` NuGet package must be the same version. A mismatch shows up when you deploy, not when you build:
+The firmware on the board, the VS/VS Code extension and **every** `GHIElectronics.TinyCLR.*` package must be the same version. A mismatch shows up when you deploy, not when you build:
 
-- `the reference mscorlib cannot be used with this version of the firmware` / `Firmware checksum 0x… does not match the assembly checksum 0x…`
+- `the reference mscorlib cannot be used with this version of the firmware` / `Firmware checksum ... does not match the assembly checksum ...`
 - `Cannot find any entrypoint!` (*observed*)
 
 When upgrading:
@@ -60,10 +60,10 @@ When upgrading:
 Projects come from the VS extension templates ("TinyCLR Application", "TinyCLR UI Application") or from VS Code's "TinyCLR: New Project" (SDK-style, built with the .NET SDK). Both are Windows-only.
 
 For classic **packages.config** projects (*observed*):
-- Every package's `build\net48\<Package>.props` must be `<Import>`ed at the top of the `.csproj`. The props copy the device DLLs into `bin\<Config>\pe\`, which is what gets deployed. If one is missing, the build succeeds but deploy fails.
+- Every package's `.props` file (in the package's `build/net48` folder) must be `<Import>`ed at the top of the `.csproj`. The props copy the device DLLs into the `pe` subfolder of the build output (for example `bin/Debug/pe`), which is what gets deployed. If one is missing, the build succeeds but deploy fails.
 - **Some packages ship no `.props`.** `GHIElectronics.TinyCLR.Drivers.FocalTech.FT5xx6` is one (as of 3.0.3.1000). Add a copy target yourself, and update its version on every upgrade:
   - A `<Target>` that runs `AfterTargets="AfterBuild"` and holds one `<Copy>` task.
-  - Source: the package's `lib\net48\GHIElectronics.TinyCLR.Drivers.FocalTech.FT5xx6.dll` under `packages\`, in the folder named with the package version (for example `GHIElectronics.TinyCLR.Drivers.FocalTech.FT5xx6.3.0.3.1000`).
+  - Source: `GHIElectronics.TinyCLR.Drivers.FocalTech.FT5xx6.dll` in the package's `lib/net48` folder under `packages`, in the folder named with the package version (for example `GHIElectronics.TinyCLR.Drivers.FocalTech.FT5xx6.3.0.3.1000`).
   - Destination: the `pe` subfolder of the build output folder (the `OutDir` MSBuild property), with the same file name. Set `OverwriteReadOnlyFiles="true"` and `SkipUnchangedFiles="false"`.
   - Add an XML comment saying the version must be updated on package upgrades. If the source path is stale, the build fails with `Could not copy ... FT5xx6.dll because it was not found`.
 - The device packages also ship `System.*` facade DLLs (the .NET IoT-style API), and these need their own `<Reference>` too:
@@ -71,7 +71,7 @@ For classic **packages.config** projects (*observed*):
   - `Devices.Spi` → `System.Device.Spi.dll`
   - `Devices.I2c` → `System.Device.I2c.dll`
   - `Devices.Uart` → `System.IO.Ports.dll`
-- `OutputType` is `Exe`, `TargetFrameworkVersion` is `v4.8`, and `ProjectTypeGuids` starts with `{A1948822-69DD-4150-919B-F3F42EFB71CC}`.
+- `OutputType` is `Exe`, `TargetFrameworkVersion` is `v4.8`, and `ProjectTypeGuids` starts with the TinyCLR GUID A1948822-69DD-4150-919B-F3F42EFB71CC, in braces.
 - Visual Studio may decide a project built from the command line is up to date and skip redeploying it. Tell the user to **Rebuild Solution**, then F5 (or Ctrl+F5 to deploy without debugging).
 
 ## 3. Language and BCL
@@ -148,7 +148,7 @@ For classic **packages.config** projects (*observed*):
 - `Dispose()` each decoded `Bitmap` as soon as you're done with it. On SoMs with SDRAM, bitmaps live in the unmanaged heap.
 - Diagnostics (`GHIElectronics.TinyCLR.Native`): `Memory.ManagedMemory.FreeBytes/UsedBytes`, `Memory.UnmanagedMemory.FreeBytes`, `Memory.IsExtendedHeap()`, `GC.GetTotalMemory(true)`, `Debug.EnableGCMessages(true)`.
 - Pinned buffers: `Memory.ManagedMemory.Allocate(n)`, and free them with `Memory.ManagedMemory.Free(...)`.
-- **Extended heap:** `Memory.ExtendHeap(); Power.Reset();` (or the "Extend heap" option in TinyCLR Config) trades the unmanaged heap for a much larger managed heap in external SDRAM. It persists. The docs say it reduces security (external memory can be probed). **Ask the user before enabling it.**
+- **Extended heap:** `Memory.ExtendHeap()` followed by `Power.Reset()` (or the "Extend heap" option in TinyCLR Config) trades the unmanaged heap for a much larger managed heap in external SDRAM. It persists. The docs say it reduces security (external memory can be probed). **Ask the user before enabling it.**
 
 ## 7. Networking and TLS
 

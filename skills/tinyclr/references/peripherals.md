@@ -1,10 +1,10 @@
 # TinyCLR 3.x peripherals reference
 
-This is summarised from the official docs (https://www.ghielectronics.com/docs/tinyclr/feature/<name>), read in December 2026 for v3.0.4.1000. Doc samples mostly use `FEZBit.*` pin constants. Substitute your board's class from `GHIElectronics.TinyCLR.Pins` (`SC20260`, `SC20100`, `SC13048`, `FEZPortal`, …). Each section names its source page.
+This is summarised from the official docs (https://www.ghielectronics.com/docs/tinyclr/, one page per feature), read in December 2026 for v3.0.4.1000. Doc samples mostly use `FEZBit.*` pin constants. Substitute your board's class from `GHIElectronics.TinyCLR.Pins` (`SC20260`, `SC20100`, `SC13048`, `FEZPortal`, …). Each section names its source page.
 
 ## Two APIs for GPIO, PWM, SPI, I2C and UART
 
-Most bus packages ship **two APIs in one NuGet**, and they can be mixed:
+Most bus packages ship **two APIs in one package**, and they can be mixed:
 - **GHI TinyCLR API** (`GHIElectronics.TinyCLR.Devices.*`): `XxxController.FromName(...)` / `GetDefault()`. It has extra features such as debounce, software buses, I2C slave mode, and UART polarity and DE control.
 - **.NET IoT API** (`System.Device.Gpio`, `System.Device.Pwm`, `System.Device.Spi`, `System.Device.I2c`, `System.IO.Ports`). It needs the matching `System.*.dll` referenced. Its bus and chip IDs are **controller number − 1** (I2c1 → 0, PWM Controller1 → chip 0).
 
@@ -42,7 +42,7 @@ ch.SetActiveDutyCyclePercentage(0.25);   // 0..1
 ch.Start();
 ```
 
-- The docs give a frequency range of **15.4 Hz – 10 kHz** on SITCore. Software PWM on any pin: `PwmController.FromName(<Board>.Timer.Pwm.Software.Id)`, at a CPU cost.
+- The docs give a frequency range of **15.4 Hz – 10 kHz** on SITCore. Software PWM on any pin: `PwmController.FromName(SC20260.Timer.Pwm.Software.Id)` (or your board's class), at a CPU cost.
 - **`Stop()` leaves the pin floating, not low, and doesn't free it.** `Dispose()` the channel before reopening the pin as GPIO, or you get a sharing violation. To hold a low output, keep it running at 0% duty or add a pull-down.
 - With ActiveLow polarity, 0% duty means high. PWM and `DigitalSignal` share timers.
 - Servos: `GHIElectronics.TinyCLR.Drivers.Motor.Servo`.
@@ -65,7 +65,7 @@ dac.WriteValue(0.5);          // ratio of VDD, 12-bit
 
 ## Signal control (`feature/signal-control`): `GHIElectronics.TinyCLR.Devices.Signals`
 
-- **`DigitalSignal`** is timer-backed and runs asynchronously. Pins come from `<Board>.Timer.DigitalSignal.ControllerN.*`.
+- **`DigitalSignal`** is timer-backed and runs asynchronously. Pins come from the board class's `Timer.DigitalSignal` controllers, e.g. `SC20260.Timer.DigitalSignal.Controller2`.
   - `Generate(uint[] data, offset, count[, multiplier])` takes at most 64K elements, in 100 ns ticks by default.
   - `Capture(count, edge, waitForEdge, timeout)` returns **nanoseconds**, up to about 17.9 s.
   - `ReadPulse(...)`, with the events `OnGenerateFinished`, `OnCaptureFinished` and `OnReadPulseFinished`.
@@ -99,7 +99,7 @@ dev.WriteRead(new byte[] { reg }, rx);
 - .NET IoT: `I2cDevice.Create(new I2cConnectionSettings(busId, address))`. **The argument order is reversed** compared with the TinyCLR API.
 - Speeds: 100 kHz and 400 kHz.
 - Slave mode (TinyCLR only): `new I2cConnectionSettings(addr, I2cMode.Slave)` with `FrameReceived`/`ErrorReceived` and 256-byte buffers by default.
-- Software I2C: `I2cController.FromName(<Board>.I2cBus.Software, sda, scl[, pullups])`. External 2.2 kΩ pull-ups are better.
+- Software I2C: `I2cController.FromName(SC20260.I2cBus.Software, sda, scl)` (an optional fourth argument sets pull-ups). External 2.2 kΩ pull-ups are better.
 
 ## UART (`feature/uart`): `GHIElectronics.TinyCLR.Devices.Uart`
 
@@ -111,7 +111,7 @@ uart.Enable();
 uart.DataReceived += (s, e) => { var n = s.BytesToRead; /* s.Read(buf, 0, n) */ };
 ```
 
-- .NET IoT style: `new SerialPort(<Board>.UartPort.Uart6, 115200, Parity.None, 8, StopBits.One)`, then `Open()`.
+- .NET IoT style: `new SerialPort(SC20260.UartPort.Uart6, 115200, Parity.None, 8, StopBits.One)`, then `Open()`.
 - Extras: `EnableDePin` for RS-485 (DE is the same pin as RTS), `Invert{Tx,Rx}Polarity`, `SwapTxRxPin`, and break via `Write(buf, off, len, TimeSpan)`.
 - Signals are 3.3 V logic. **RS-232 needs a MAX3232-style level shifter**; connecting directly can damage the chip.
 - On the SC20260, UART5 is the serial *debug* port when MOD is low.

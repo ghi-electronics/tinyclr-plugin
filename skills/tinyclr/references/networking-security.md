@@ -1,6 +1,6 @@
 # TinyCLR 3.x networking and security reference
 
-This is summarised from the official docs (https://www.ghielectronics.com/docs/tinyclr/feature/<name>), read in December 2026 for v3.0.4.1000. Items marked *observed* come from hands-on use on 3.0.3.1000.
+This is summarised from the official docs (https://www.ghielectronics.com/docs/tinyclr/, one page per feature), read in December 2026 for v3.0.4.1000. Items marked *observed* come from hands-on use on 3.0.3.1000.
 
 ## Network controllers (`feature/networking-core`)
 
@@ -73,14 +73,14 @@ Tested modems: LTE IoT 2 click, SIM900 and NimbeLink Skywire.
   ```
 - **Azure IoT Hub** (`feature/azure`): MQTT plus `GHIElectronics.TinyCLR.Drivers.Azure.SAS`.
   - The MQTT username is the hub's host name, then the device ID, then `?api-version=2021-04-12`, separated by slashes.
-  - The MQTT password is a SAS token from `SharedAccessSignatureBuilder` (set `Key`, `TimeToLive`, and `Target` = the hub's host name, then `devices`, then the device ID, separated by slashes), then `ToSignature()`.
+  - The MQTT password is a shared access signature from `SharedAccessSignatureBuilder` (set `Key`, `TimeToLive`, and `Target` = the hub's host name, then `devices`, then the device ID, separated by slashes), then `ToSignature()`.
   - Root CA: DigiCert Global Root G2.
   - **The device clock must be within about 5 minutes of UTC.** Set it from SNTP or the RTC first; the doc's `SystemTime.SetTime(DateTime.UtcNow)` doesn't fix a wrong clock.
 - **AWS IoT** (`feature/aws`): MQTT with an X.509 client certificate.
   - Set the client certificate's `PrivateKey` property to the device key's bytes, and leave `UserName` and `Password` null.
   - Use the ATS endpoint and Amazon Root CA 1. The clock must be within a few hours of UTC.
   - Don't ship an IoT policy that grants access to every resource.
-- **IFTTT** (`feature/ifttt`): an HTTPS GET to the Maker Webhooks trigger URL, with the event name and the user's webhook key in the path and up to three values.
+- **IFTTT** (`feature/ifttt`): an HTTPS GET to the Maker Webhooks trigger URL, with the event name and the IFTTT account's Webhooks key in the path and up to three values.
 - **EtherNet/IP** (`feature/ethernet-ip`): `GHIElectronics.TinyCLR.EthernetIP.Scanner` (`ScannerController`) and `.Adapter` (`AdapterController`). Enable Ethernet first.
 
 ## TLS (`feature/tls`, `feature/tls-client`, `feature/tls-server`)

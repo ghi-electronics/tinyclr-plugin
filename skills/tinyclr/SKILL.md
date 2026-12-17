@@ -40,7 +40,7 @@ Never run these without the user's explicit OK, and tell them how to recover fir
 | `DeviceInformation.AppPinDisable()` | Removes the APP-pin escape hatch for an app that crashes at boot. |
 | `Memory.ExtendHeap()` / TinyCLR Config "Extend heap" | Persistent, needs a reset, and puts the managed heap in external SDRAM, which can be probed. |
 | `WatchdogController.Enable(...)` | Can't be turned off until a reset. It resets the board at every breakpoint while debugging. |
-| Flashing firmware (`-cmd:update-firmware`, the bootloader, `Winc15x0Interface.FirmwareUpdate()`), or `-cmd:load-app`, `-cmd:erase-app`, `-cmd:set-config` on a board | Replaces or erases what's on the board. An interrupted firmware update needs bootloader recovery. |
+| Flashing firmware (TinyCLR Config's update-firmware command, the bootloader, `Winc15x0Interface.FirmwareUpdate()`), or its load-app, erase-app and set-config commands on a board | Replaces or erases what's on the board. An interrupted firmware update needs bootloader recovery. |
 | `Power.SetSystemClock(..., persist)`, any other erase via TinyCLR Config, `UsbClient` `MassStorage` on QSPI | Persistent, or destroys stored data. |
 
 ## 1. Versions must match exactly
@@ -51,27 +51,21 @@ The firmware on the board, the VS/VS Code extension and **every** `GHIElectronic
 - `Cannot find any entrypoint!` (*observed*)
 
 When upgrading:
-1. Find out which firmware the board runs (TinyCLR Config, or `GHIElectronics.TinyCLR.Config.exe -cmd:ping` / `-cmd:assemblies`) before changing anything.
-2. Update every package in `packages.config` / `PackageReference`, the matching `<Reference ... Version=...>` / `HintPath` entries, and every `<Import>` / `<Error Condition>` path in the `.csproj`. To change the firmware instead, use TinyCLR Config, or `-cmd:update-firmware --port:<port> --file:firmware.ghi`.
+1. Find out which firmware the board runs (TinyCLR Config, or its ping and assemblies commands) before changing anything.
+2. Update every package in `packages.config` / `PackageReference`, the matching `<Reference ... Version=...>` / `HintPath` entries, and every `<Import>` / `<Error Condition>` path in the `.csproj`. To change the firmware instead, use TinyCLR Config (its GUI, or its update-firmware command with the board's port and the firmware file).
 3. Search the `.csproj` for the old version string afterwards. Hand-written targets (see §2) hard-code it.
 
 ## 2. Project file requirements
 
-Projects come from the VS extension templates ("TinyCLR Application", "TinyCLR UI Application") or from VS Code's "TinyCLR: New Project" (SDK-style, `dotnet build`). Both are Windows-only.
+Projects come from the VS extension templates ("TinyCLR Application", "TinyCLR UI Application") or from VS Code's "TinyCLR: New Project" (SDK-style, built with the .NET SDK). Both are Windows-only.
 
 For classic **packages.config** projects (*observed*):
 - Every package's `build\net48\<Package>.props` must be `<Import>`ed at the top of the `.csproj`. The props copy the device DLLs into `bin\<Config>\pe\`, which is what gets deployed. If one is missing, the build succeeds but deploy fails.
 - **Some packages ship no `.props`.** `GHIElectronics.TinyCLR.Drivers.FocalTech.FT5xx6` is one (as of 3.0.3.1000). Add a copy target yourself, and update its version on every upgrade:
-
-  ```xml
-  <!-- FT5xx6 has no .props; stage its DLL for the debugger. Update the version on package upgrades. -->
-  <Target Name="CopyFt5xx6ForDebugger" AfterTargets="AfterBuild">
-    <Copy SourceFiles="packages\GHIElectronics.TinyCLR.Drivers.FocalTech.FT5xx6.3.0.3.1000\lib\net48\GHIElectronics.TinyCLR.Drivers.FocalTech.FT5xx6.dll"
-          DestinationFiles="$(OutDir)pe\GHIElectronics.TinyCLR.Drivers.FocalTech.FT5xx6.dll"
-          OverwriteReadOnlyFiles="true" SkipUnchangedFiles="false" />
-  </Target>
-  ```
-  If this path is stale, the build fails with `Could not copy ... FT5xx6.dll because it was not found`.
+  - A `<Target>` that runs `AfterTargets="AfterBuild"` and holds one `<Copy>` task.
+  - Source: the package's `lib\net48\GHIElectronics.TinyCLR.Drivers.FocalTech.FT5xx6.dll` under `packages\`, in the folder named with the package version (for example `GHIElectronics.TinyCLR.Drivers.FocalTech.FT5xx6.3.0.3.1000`).
+  - Destination: the `pe` subfolder of the build output folder (the `OutDir` MSBuild property), with the same file name. Set `OverwriteReadOnlyFiles="true"` and `SkipUnchangedFiles="false"`.
+  - Add an XML comment saying the version must be updated on package upgrades. If the source path is stale, the build fails with `Could not copy ... FT5xx6.dll because it was not found`.
 - The device packages also ship `System.*` facade DLLs (the .NET IoT-style API), and these need their own `<Reference>` too:
   - `Devices.Gpio` → `System.Device.Gpio.dll`
   - `Devices.Spi` → `System.Device.Spi.dll`
@@ -102,7 +96,7 @@ For classic **packages.config** projects (*observed*):
 - `await` on a `Task<T>` is not supported (awaiting a plain `Task` is). Use `.Result`.
 - In an unconstrained generic, `bool` and `char` widen to 32-bit (`ToString()` gives a number). `default(T)` for a value type doesn't compare equal to the literal.
 - LINQ lacks `Join`/`GroupJoin`, `Union`/`Intersect`/`Except`, `Zip`, `DefaultIfEmpty`, `IQueryable` and PLINQ. `List<T>` lacks `AsReadOnly` and `Slice`. `Dictionary` enumeration order isn't guaranteed.
-- No `[InlineArray]`, no collection expressions targeting `Span<T>`, no `"…"u8` literals.
+- No `[InlineArray]`, no collection expressions targeting `Span<T>`, no UTF-8 string literals (the u8 suffix).
 
 **Observed on 3.0.3.1000** (not in the docs; re-check on newer versions):
 
@@ -118,17 +112,17 @@ For classic **packages.config** projects (*observed*):
 
 ## 4. Tools, deploying and debugging
 
-- **TinyCLR Config** (`GHIElectronics.TinyCLR.Config.exe`) is a GUI and CLI for firmware updates, erasing, app deploy (`.tca`), device config and RTC. Useful CLI commands:
-  - Discovery: `-cmd:ports --json`, `-cmd:ping`, `-cmd:assemblies`, `-cmd:deployment-map`.
-  - App: `-cmd:build-tca --project:App.csproj`, `-cmd:load-app`, `-cmd:save-app`, `-cmd:erase-app`.
-  - Device: `-cmd:get-config`/`set-config`, `-cmd:get-rtc`/`set-rtc`, `-cmd:reboot` (a known issue means it may need to be sent twice).
+- **TinyCLR Config** is a GUI and command-line tool for firmware updates, erasing, app deploy (`.tca`), device config and RTC. Its command-line commands (exact syntax on the `tinyclr-config` docs page):
+  - Discovery: ports (with JSON output), ping, assemblies, deployment-map.
+  - App: build-tca (from a `.csproj`), load-app, save-app, erase-app.
+  - Device: get-config / set-config, get-rtc / set-rtc, reboot (a known issue means it may need to be sent twice).
   - Exit codes: 0 ok, -1 usage, -2 connection, -3 operation, -4 input, -5 unexpected.
 - **Recovery:**
-  - If an app crashes or hangs at boot, **hold APP low and reset**. The app won't start, so you can redeploy or run `-cmd:erase-app`.
+  - If an app crashes or hangs at boot, **hold APP low and reset**. The app won't start, so you can redeploy or use TinyCLR Config's erase-app command.
   - If the firmware is broken or debugging is locked out, **hold LDR low and reset** to enter the bootloader, then use TinyCLR Config. `Power.Reset(false)` also enters the bootloader.
   - Details are in [references/hardware-and-tools.md](references/hardware-and-tools.md).
 - **Debugging:** breakpoints over USB, or serial (the MOD pin picks which at startup; the SC20260 serial debug port is UART5). `Debug.WriteLine` output appears in VS, but release builds strip it. In the extension's desktop ("dual") mode, `Debug.WriteLine` doesn't work; use `Console.WriteLine`.
-- **Emulator** (`feature/emulator`): runs the app on the PC with stubbed hardware (GPIO/I2C/SPI/PWM/ADC outputs are ignored and reads return defaults). The docs call it new and still being validated. *Observed on 3.0.3.1000:* the bundled `emulator.exe` ignored its command-line arguments. Try the documented workflow first.
+- **Emulator** (`feature/emulator`): runs the app on the PC with stubbed hardware (GPIO/I2C/SPI/PWM/ADC outputs are ignored and reads return defaults). The docs call it new and still being validated. *Observed on 3.0.3.1000:* the bundled emulator ignored its command-line arguments. Try the documented workflow first.
 - **Desktop preview alternative:** put drawing behind a small `Canvas` class with a device implementation (TinyCLR `System.Drawing`) and a desktop one (real `System.Drawing` rendering to PNG). Then build a console app that links the same UI sources and renders screens for inspection.
 
 ## 5. Performance: the CPU is an IL interpreter
@@ -170,7 +164,7 @@ For classic **packages.config** projects (*observed*):
 - **Screen setup:** configure `DisplayController.GetDefault()` with `SetConfiguration(new ParallelDisplayControllerSettings{...})` (or SPI display settings), call `Enable()`, then get `Graphics.FromHdc(display.Hdc)`. Draw with `DrawString`/`FillRectangle`/`DrawImage`, then `Flush()`. Packages: `GHIElectronics.TinyCLR.Drawing`, `.Devices.Display`. The graphics engine has **no built-in font**.
 - **Small SPI displays** (ST7735, ST7789, ILI9341, SSD1306…) use driver packages from `drivers`. `BasicGraphics` works on SC13 parts and includes a font.
 - **UI library** (`GHIElectronics.TinyCLR.UI`): WPF-like, with `.tcui` XML screens plus code-behind, a UI Designer (Visual Studio only), `MainApp.Run(window)`, and `Dispatcher.Invoke` to update the UI from other threads. A Designer screen can't be another window's `Child` (`ArgumentException: element has parent`).
-- **Fonts:** `.tcfnt` binary resources, loaded with `Resources.GetFont(Resources.FontResources.X)`. Make them with GHI's Font Converter: write a `.fntdef` text file, then run `GHIElectronics.TinyCLR.FontConverter.exe My.fntdef My.tcfnt`. Statement order in `.fntdef` matters (`AntiAlias` comes before `ImportRange`). Old NETMF `.tinyfnt` files don't work. *Observed:* bold faces such as Tahoma Bold stay readable at 11–14 px.
+- **Fonts:** `.tcfnt` binary resources, loaded with `Resources.GetFont(Resources.FontResources.X)`. Make them with GHI's Font Converter: write a `.fntdef` text file, then give the converter that file and the name of the `.tcfnt` to create (see `feature/font-support`). Statement order in `.fntdef` matters (`AntiAlias` comes before `ImportRange`). Old NETMF `.tinyfnt` files don't work. *Observed:* bold faces such as Tahoma Bold stay readable at 11–14 px.
 - **Images:** `new Bitmap(bytes, type)` decodes natively, where `type` is the `Jpeg`, `Gif` or `Bmp` member of the `BitmapImageType` enum. A `(byte[], offset, count, type)` overload also exists (*observed*). JPEG must be **baseline**, GIF is static only, BMP must be 256-colour or 24-bit, and **PNG isn't supported**. `Graphics.DrawImage(img, destRect, srcRect, GraphicsUnit.Pixel)` scales, so decoding a half-size frame and stretching it is a cheap speed-up. `Resources.GetBitmap(...)` loads embedded images.
 
 ## 9. Touch

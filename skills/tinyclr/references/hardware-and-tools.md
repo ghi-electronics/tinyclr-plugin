@@ -34,7 +34,7 @@ LDR, APP, MOD and WKUP work as normal GPIO once the board has started.
 
 ## Recovering a board
 
-1. **App crashes or hangs at boot:** hold APP low and reset. The app won't start, so you can deploy a fixed one or erase it with `GHIElectronics.TinyCLR.Config.exe -cmd:erase-app`.
+1. **App crashes or hangs at boot:** hold APP low and reset. The app won't start, so you can deploy a fixed one or erase it with TinyCLR Config's erase-app command.
 2. **Bricked firmware or debugging locked out:** hold LDR low and reset to enter the bootloader. Then use TinyCLR Config to erase and reflash.
    - The bootloader can also be driven by hand over serial (CR+LF; destructive commands ask for `Y` to confirm):
      - `V` version, `N` device type, `E` erase all, `R` run, `B` baud 921600.
@@ -49,13 +49,13 @@ LDR, APP, MOD and WKUP work as normal GPIO once the board has started.
   - It checks the firmware version when you deploy. F5 debugs; Ctrl+F5 deploys without debugging.
   - It has a "dual" desktop mode, where you use `Console.WriteLine` instead of `Debug.WriteLine`.
   - The migration page names VS 2026 as the supported IDE; the UI page says the Designer needs VS 2022 17.x.
-- **VS Code extension** (`tinyclr-os-vscode`): SDK-style projects (`dotnet add package`, `dotnet build`), with the commands "TinyCLR: New Project" and "TinyCLR: Add Resources". Windows only.
-- **TinyCLR Config** (`GHIElectronics.TinyCLR.Config.exe`): see SKILL.md §4 for its command-line interface. Its device settings include extending the heap (reduces security), the debug interface, and the device name.
+- **VS Code extension** (`tinyclr-os-vscode`): SDK-style projects (`PackageReference` packages, built with the .NET SDK), with the commands "TinyCLR: New Project" and "TinyCLR: Add Resources". Windows only.
+- **TinyCLR Config**: see §4 of the main skill file for its command-line commands. Its device settings include extending the heap (reduces security), the debug interface, and the device name.
 
 ## Migrating from v2 (`migration`)
 
 - v3 is mostly API-compatible, and NuGet package names are unchanged.
-- **Recommended approach:** create a new TinyCLR Application, copy only the `.cs` files across (not the `.csproj` or `.sln`), and reinstall the same packages at the v3 version.
+- **Recommended approach:** create a new TinyCLR Application, copy only the `.cs` files across (not the `.csproj` or `.sln`), and add the same packages back at the v3 version.
 - The .NET IoT APIs (`System.Device.Gpio/Pwm/Spi/I2c`, `System.IO.Ports.SerialPort`) are new alongside the GHI ones. The original `Devices.*` APIs still work.
 - New language features: generics, async/await, top-level statements, LINQ.
 - The release notes list the specific renames. Check them when a v2 API won't compile.

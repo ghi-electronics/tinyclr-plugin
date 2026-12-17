@@ -50,7 +50,7 @@ FileSystem.Unmount(sd.Hdc);
 
 ## Fonts and images (`feature/font-support`, `feature/image-decoders`)
 
-- Fonts are `.tcfnt` files made by `GHIElectronics.TinyCLR.FontConverter.exe My.fntdef My.tcfnt`. The `.fntdef` statement order matters: `AntiAlias` comes before `ImportRange`. NETMF `.tinyfnt` files don't work.
+- Fonts are `.tcfnt` files made by GHI's Font Converter from a `.fntdef` text file. The `.fntdef` statement order matters: `AntiAlias` comes before `ImportRange`. NETMF `.tinyfnt` files don't work.
 - `new Bitmap(bytes, type)`, where `type` is the `Jpeg`, `Gif` or `Bmp` member of the `BitmapImageType` enum. JPEG must be baseline, GIF static only, BMP 256-colour or 24-bit. **No PNG.**
 - MJPEG video is a sequence of JPEGs: decode each, draw it, repeat. Dispose each frame.
 

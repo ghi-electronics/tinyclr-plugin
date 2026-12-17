@@ -4,7 +4,7 @@ This plugin helps Claude Code write, build, deploy and debug C# apps for [GHI El
 
 TinyCLR runs .NET on microcontrollers, but it isn't desktop .NET. Code that compiles on a PC can fail the device build, fail at deploy, or behave differently at run time. Without help, an AI assistant tends to assume desktop .NET. This skill gives Claude the TinyCLR-specific rules, so it gets them right the first time.
 
-Claude loads the skill automatically when a project uses `GHIElectronics.TinyCLR.*` packages, or when you mention TinyCLR, SITCore or a FEZ board. You can also run it directly with `/tinyclr:tinyclr`.
+Claude loads the skill automatically when a project uses `GHIElectronics.TinyCLR.*` packages, or when you mention TinyCLR, SITCore or a FEZ board. You can also ask Claude to use the TinyCLR skill.
 
 ## What it covers
 
@@ -17,21 +17,6 @@ Claude loads the skill automatically when a project uses `GHIElectronics.TinyCLR
 - **Hardware and tools:** chip and module specs, special pins, board recovery, TinyCLR Config, v2 → v3 migration, and a FEZ Portal pin and display reference.
 - **Safety rules:** Claude must ask before any irreversible operation, such as disabling the debug interface or writing OTP memory, and before flashing or erasing a board.
 
-## Install
-
-From this repository:
-
-```
-/plugin marketplace add ghi-electronics/tinyclr-plugin
-/plugin install tinyclr@tinyclr-tools
-```
-
-To try a local copy:
-
-```
-claude --plugin-dir ./tinyclr-plugin
-```
-
 ## Example prompts
 
 - "My FEZ Portal app builds, but deploying fails with `the reference mscorlib cannot be used with this version of the firmware`. Fix the project."
@@ -41,12 +26,12 @@ claude --plugin-dir ./tinyclr-plugin
 
 ## What this plugin contains
 
-It contains only Markdown instructions: [`skills/tinyclr/SKILL.md`](skills/tinyclr/SKILL.md) and the reference files in [`skills/tinyclr/references/`](skills/tinyclr/references/). It has no scripts, executables, hooks or MCP servers, and it collects no data. Claude reads the files when the skill is relevant.
+It contains only Markdown instructions: the [skill file](skills/tinyclr/SKILL.md) and the [reference files](skills/tinyclr/references/) it points to. It has no scripts or programs, and it collects no data. Claude reads the files when the skill is relevant.
 
-The plugin runs nothing itself, but its instructions can lead Claude to do two things, under your normal Claude Code permissions:
+The plugin runs nothing itself, but its instructions can lead Claude to do two things, within what you normally allow Claude Code to do:
 
 - **Read GHI's public documentation** at https://www.ghielectronics.com/docs/tinyclr/ for anything the skill doesn't cover.
-- **Run the TinyCLR tools you already have installed**, such as MSBuild, TinyCLR Config and the Font Converter, to build, deploy to or recover a board. The skill tells Claude to ask you before any irreversible operation, and before flashing or erasing a board.
+- **Use the TinyCLR tools already on your PC**, such as MSBuild, TinyCLR Config and the Font Converter, to build, deploy to or recover a board. The skill tells Claude to ask you before any irreversible operation, and before flashing or erasing a board.
 
 ## Privacy
 
@@ -63,7 +48,7 @@ Details can change between TinyCLR releases. When something here disagrees with 
 
 ## Troubleshooting
 
-- **Claude doesn't use the skill:** run `/plugin` to check that the plugin is installed and enabled, then run `/tinyclr:tinyclr` to load the skill directly.
+- **Claude doesn't use the skill:** check in Claude Code's plugin manager that the plugin is enabled, then ask Claude to use the TinyCLR skill.
 - **An answer looks wrong for your version:** tell Claude which firmware and package versions you use, and compare with the [release notes](https://www.ghielectronics.com/docs/tinyclr/release-notes).
 
 ## Support

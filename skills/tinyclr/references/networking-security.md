@@ -5,7 +5,7 @@ This is summarised from the official docs (https://www.ghielectronics.com/docs/t
 ## Network controllers (`feature/networking-core`)
 
 Packages:
-- `GHIElectronics.TinyCLR.Devices.Network`: `NetworkController` and settings.
+- `GHIElectronics.TinyCLR.Devices.Network`: `NetworkController` and its configuration classes.
 - `GHIElectronics.TinyCLR.Networking`: sockets, DNS, mDNS. Use the standard `System.Net.Sockets.Socket`.
 
 Every interface follows the same order:
@@ -54,7 +54,7 @@ nc.Enable();
 5. Call `Enable()`.
 
 To send AT commands while connected:
-- Call `nc.Suspend()`, then send `+++` with **no CR/LF and one second of silence before and after**. The doc's helper wrongly appends `\r`.
+- Call `nc.Suspend()`, then send `+++` with **no CR/LF and one second of silence before and after**. The doc's helper wrongly appends a carriage return.
 - Send `ATO` to go back online, `Dispose()` the UART, then `nc.Resume()`.
 
 Tested modems: LTE IoT 2 click, SIM900 and NimbeLink Skywire.
@@ -72,14 +72,15 @@ Tested modems: LTE IoT 2 click, SIM900 and NimbeLink Skywire.
   mqtt.Publish("topic", bytes, QoSLevel.MostOnce, false, 2);
   ```
 - **Azure IoT Hub** (`feature/azure`): MQTT plus `GHIElectronics.TinyCLR.Drivers.Azure.SAS`.
-  - Username `{hub}.azure-devices.net/{deviceId}/?api-version=2021-04-12`; password from `new SharedAccessSignatureBuilder{Key, Target = "{hub}.azure-devices.net/devices/{id}", TimeToLive}.ToSignature()`.
+  - The MQTT username is the hub's host name, then the device ID, then `?api-version=2021-04-12`, separated by slashes.
+  - The MQTT password is a SAS token from `SharedAccessSignatureBuilder` (set `Key`, `TimeToLive`, and `Target` = the hub's host name, then `devices`, then the device ID, separated by slashes), then `ToSignature()`.
   - Root CA: DigiCert Global Root G2.
   - **The device clock must be within about 5 minutes of UTC.** Set it from SNTP or the RTC first; the doc's `SystemTime.SetTime(DateTime.UtcNow)` doesn't fix a wrong clock.
 - **AWS IoT** (`feature/aws`): MQTT with an X.509 client certificate.
-  - Set `clientCert.PrivateKey = keyBytes`, with `UserName`/`Password` null.
-  - Use the `-ats` endpoint and Amazon Root CA 1. The clock must be within a few hours of UTC.
-  - Don't ship a `"Resource": ["*"]` policy.
-- **IFTTT** (`feature/ifttt`): an HTTPS GET to `https://maker.ifttt.com/trigger/{event}/with/key/{key}`, with up to three values.
+  - Set the client certificate's `PrivateKey` property to the device key's bytes, and leave `UserName` and `Password` null.
+  - Use the ATS endpoint and Amazon Root CA 1. The clock must be within a few hours of UTC.
+  - Don't ship an IoT policy that grants access to every resource.
+- **IFTTT** (`feature/ifttt`): an HTTPS GET to the Maker Webhooks trigger URL, with the event name and the user's webhook key in the path and up to three values.
 - **EtherNet/IP** (`feature/ethernet-ip`): `GHIElectronics.TinyCLR.EthernetIP.Scanner` (`ScannerController`) and `.Adapter` (`AdapterController`). Enable Ethernet first.
 
 ## TLS (`feature/tls`, `feature/tls-client`, `feature/tls-server`)
@@ -88,7 +89,7 @@ Tested modems: LTE IoT 2 click, SIM900 and NimbeLink Skywire.
 - Client: `req.HttpsAuthentCerts = new[] { new X509Certificate(Resources.GetBytes(Resources.BinaryResources.RootCa)) };`. Since 3.0.0.3000 HTTPS can also run with no CA certificate.
 - *Observed:* only `HttpsAuthentCerts[0]` reaches TLS. When different hosts use different roots, try one root per request and remember which works for each host.
 - *Observed:* each TLS session needs a contiguous ~16 KB managed block. An allocation failure followed by `InvalidOperationException` in `AuthenticateAsClient` means low or fragmented memory, not a certificate problem.
-- Server: `new SslStream(socket).AuthenticateAsServer(new X509Certificate(certBytes) { PrivateKey = keyBytes }, SslProtocols.Tls12)`. On `InvalidOperationException`, close the socket and accept the next connection. Make the certificates with OpenSSL (own CA plus a server certificate with SANs), and install the CA on client PCs.
+- Server: `new SslStream(socket).AuthenticateAsServer(cert, SslProtocols.Tls12)`, where `cert` is an `X509Certificate` made from the certificate bytes with its `PrivateKey` property set to the key bytes. On `InvalidOperationException`, close the socket and accept the next connection. Make the certificates with OpenSSL (own CA plus a server certificate with SANs), and add the CA to the trusted roots on client PCs.
 
 ## Cryptography and hashing (`feature/cryptography`, `feature/hashing`, `feature/password`)
 

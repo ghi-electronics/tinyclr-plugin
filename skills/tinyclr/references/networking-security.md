@@ -1,6 +1,6 @@
 # TinyCLR 3.x networking and security reference
 
-This is summarised from the official docs (https://www.ghielectronics.com/docs/tinyclr/, one page per feature), read in December 2026 for v3.0.4.1000. Items marked *observed* come from hands-on use on 3.0.3.1000.
+This is summarized from the official docs (https://www.ghielectronics.com/docs/tinyclr/, one page per feature), read in December 2026 for v3.0.4.1000. Items marked *observed* come from hands-on use on 3.0.3.1000.
 
 ## Network controllers (`feature/networking-core`)
 
@@ -80,7 +80,7 @@ Tested modems: LTE IoT 2 click, SIM900 and NimbeLink Skywire.
   - Set the client certificate's `PrivateKey` property to the device key's bytes, and leave `UserName` and `Password` null.
   - Use the ATS endpoint and Amazon Root CA 1. The clock must be within a few hours of UTC.
   - Don't ship an IoT policy that grants access to every resource.
-- **IFTTT** (`feature/ifttt`): an HTTPS GET to the Maker Webhooks trigger URL, with the event name and the IFTTT account's Webhooks key in the path and up to three values.
+- **IFTTT** (`feature/ifttt`): an HTTPS GET to IFTTT's trigger URL, with the event name and the account's IFTTT key in the path, and up to three values.
 - **EtherNet/IP** (`feature/ethernet-ip`): `GHIElectronics.TinyCLR.EthernetIP.Scanner` (`ScannerController`) and `.Adapter` (`AdapterController`). Enable Ethernet first.
 
 ## TLS (`feature/tls`, `feature/tls-client`, `feature/tls-server`)
@@ -91,7 +91,7 @@ Tested modems: LTE IoT 2 click, SIM900 and NimbeLink Skywire.
 - *Observed:* each TLS session needs a contiguous ~16 KB managed block. An allocation failure followed by `InvalidOperationException` in `AuthenticateAsClient` means low or fragmented memory, not a certificate problem.
 - Server: `new SslStream(socket).AuthenticateAsServer(cert, SslProtocols.Tls12)`, where `cert` is an `X509Certificate` made from the certificate bytes with its `PrivateKey` property set to the key bytes. On `InvalidOperationException`, close the socket and accept the next connection. Make the certificates with OpenSSL (own CA plus a server certificate with SANs), and add the CA to the trusted roots on client PCs.
 
-## Cryptography and hashing (`feature/cryptography`, `feature/hashing`, `feature/password`)
+## Cryptography and hashing (`feature/cryptography`, `feature/hashing`, and the docs' one-time code page)
 
 - `GHIElectronics.TinyCLR.Cryptography` / `System.Security.Cryptography` provides:
   - RSA (`RSACryptoServiceProvider`) and AES (`AesCryptoServiceProvider`); AES-GCM since 3.0.3.1000.
